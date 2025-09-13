@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Fitness Coach — Your Personal Trainer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <h1>🤖 AI Fitness Coach</h1>
+    <nav>
+      <a href="/dashboard" id="dashboardLink">Dashboard</a> | 
+      <a href="/onboarding" id="onboardingLink">Get Started</a>
+      <span id="authSection"></span>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Hero Section -->
+    <div class="hero-section">
+      <h2>Your AI-Powered Fitness Journey Starts Here</h2>
+      <p>Get personalized meal plans, workout routines, and expert guidance powered by advanced AI technology.</p>
+      <div class="hero-actions">
+        <button id="getStartedBtn" class="btn btn-primary">Get Started</button>
+        <button id="loginBtn" class="btn btn-secondary">Login</button>
+      </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="features-section">
+      <h2>Why Choose Our AI Coach?</h2>
+      <div class="features-grid">
+        <div class="feature-card card">
+          <h3>🎯 Personalized Plans</h3>
+          <p>AI-generated meal and workout plans tailored to your goals, diet preferences, and time availability.</p>
+        </div>
+        <div class="feature-card card">
+          <h3>🧠 Smart Adaptations</h3>
+          <p>Get instant substitutions and modifications based on your feedback and preferences.</p>
+        </div>
+        <div class="feature-card card">
+          <h3>📊 Progress Tracking</h3>
+          <p>Visual progress charts and AI insights to keep you motivated and on track.</p>
+        </div>
+        <div class="feature-card card">
+          <h3>💬 AI Chat Support</h3>
+          <p>Ask questions anytime and get personalized advice from your AI fitness coach.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Available Plans -->
+    <div class="plans-section">
+      <h2>Available Plans</h2>
+      <div id="plans" class="plans-grid">Loading plans…</div>
+    </div>
+  </main>
+
+  <footer class="footer">AI-Powered Fitness Coach — Made with ❤️ and AI</footer>
+  
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Login to Your Account</h2>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Login</button>
+      </form>
+      <p>Don't have an account? <a href="#" id="showRegister">Register here</a></p>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div id="registerModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Create Your Account</h2>
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="registerUsername">Username</label>
+          <input type="text" id="registerUsername" required>
+        </div>
+        <div class="form-group">
+          <label for="registerEmail">Email</label>
+          <input type="email" id="registerEmail" required>
+        </div>
+        <div class="form-group">
+          <label for="registerPassword">Password</label>
+          <input type="password" id="registerPassword" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Register</button>
+      </form>
+      <p>Already have an account? <a href="#" id="showLogin">Login here</a></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

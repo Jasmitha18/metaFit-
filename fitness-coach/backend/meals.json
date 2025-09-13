@@ -1,0 +1,124 @@
+{
+  "meals": [
+    {
+      "id": 1,
+      "name": "Oatmeal with Berries",
+      "diet_type": "veg",
+      "calories": 300,
+      "protein": 12,
+      "carbs": 45,
+      "fat": 8,
+      "time_to_prepare": 5,
+      "ingredients": ["Oats", "Mixed berries", "Almond milk", "Honey"],
+      "instructions": "Cook oats with almond milk, top with berries and honey"
+    },
+    {
+      "id": 2,
+      "name": "Grilled Chicken Salad",
+      "diet_type": "non-veg",
+      "calories": 350,
+      "protein": 35,
+      "carbs": 15,
+      "fat": 12,
+      "time_to_prepare": 15,
+      "ingredients": ["Chicken breast", "Mixed greens", "Cherry tomatoes", "Olive oil"],
+      "instructions": "Grill chicken, mix with greens and tomatoes, drizzle with olive oil"
+    },
+    {
+      "id": 3,
+      "name": "Quinoa Buddha Bowl",
+      "diet_type": "vegan",
+      "calories": 400,
+      "protein": 15,
+      "carbs": 60,
+      "fat": 10,
+      "time_to_prepare": 20,
+      "ingredients": ["Quinoa", "Chickpeas", "Avocado", "Tahini"],
+      "instructions": "Cook quinoa, add roasted chickpeas, avocado, and tahini dressing"
+    },
+    {
+      "id": 4,
+      "name": "Greek Yogurt Parfait",
+      "diet_type": "veg",
+      "calories": 250,
+      "protein": 20,
+      "carbs": 30,
+      "fat": 5,
+      "time_to_prepare": 3,
+      "ingredients": ["Greek yogurt", "Granola", "Banana", "Chia seeds"],
+      "instructions": "Layer yogurt, granola, banana slices, and chia seeds"
+    },
+    {
+      "id": 5,
+      "name": "Salmon with Sweet Potato",
+      "diet_type": "non-veg",
+      "calories": 450,
+      "protein": 40,
+      "carbs": 35,
+      "fat": 15,
+      "time_to_prepare": 25,
+      "ingredients": ["Salmon fillet", "Sweet potato", "Broccoli", "Lemon"],
+      "instructions": "Bake salmon and sweet potato, steam broccoli, serve with lemon"
+    },
+    {
+      "id": 6,
+      "name": "Green Smoothie Bowl",
+      "diet_type": "vegan",
+      "calories": 280,
+      "protein": 8,
+      "carbs": 45,
+      "fat": 8,
+      "time_to_prepare": 10,
+      "ingredients": ["Spinach", "Banana", "Mango", "Coconut milk"],
+      "instructions": "Blend all ingredients, top with fresh fruit and nuts"
+    },
+    {
+      "id": 7,
+      "name": "Egg White Scramble",
+      "diet_type": "veg",
+      "calories": 200,
+      "protein": 25,
+      "carbs": 8,
+      "fat": 6,
+      "time_to_prepare": 8,
+      "ingredients": ["Egg whites", "Spinach", "Tomatoes", "Feta cheese"],
+      "instructions": "Scramble egg whites with vegetables, top with feta"
+    },
+    {
+      "id": 8,
+      "name": "Turkey Wrap",
+      "diet_type": "non-veg",
+      "calories": 320,
+      "protein": 28,
+      "carbs": 25,
+      "fat": 12,
+      "time_to_prepare": 5,
+      "ingredients": ["Turkey slices", "Whole wheat tortilla", "Lettuce", "Hummus"],
+      "instructions": "Wrap turkey, lettuce, and hummus in tortilla"
+    },
+    {
+      "id": 9,
+      "name": "Lentil Curry",
+      "diet_type": "vegan",
+      "calories": 380,
+      "protein": 18,
+      "carbs": 55,
+      "fat": 8,
+      "time_to_prepare": 30,
+      "ingredients": ["Red lentils", "Coconut milk", "Curry spices", "Rice"],
+      "instructions": "Cook lentils in coconut milk with spices, serve over rice"
+    },
+    {
+      "id": 10,
+      "name": "Protein Pancakes",
+      "diet_type": "veg",
+      "calories": 300,
+      "protein": 25,
+      "carbs": 30,
+      "fat": 8,
+      "time_to_prepare": 15,
+      "ingredients": ["Protein powder", "Oats", "Banana", "Eggs"],
+      "instructions": "Blend ingredients, cook as pancakes, top with berries"
+    }
+  ]
+}

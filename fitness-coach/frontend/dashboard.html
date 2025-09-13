@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fitness Coach — Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="header">
+    <h1>Fitness Dashboard</h1>
+    <nav>
+      <a href="/">Plans</a> | 
+      <a href="/onboarding">Profile</a> | 
+      <span id="userInfo"></span>
+      <button id="logoutBtn" class="btn btn-small">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- BMI and Goal Summary -->
+    <div class="dashboard-header">
+      <div class="bmi-card card">
+        <h3>Your BMI</h3>
+        <div class="bmi-value" id="bmiValue">--</div>
+        <div class="bmi-category" id="bmiCategory">--</div>
+      </div>
+      <div class="goal-card card">
+        <h3>Your Goal</h3>
+        <div class="goal-info" id="goalInfo">--</div>
+      </div>
+    </div>
+
+    <!-- Motivational Tip -->
+    <div class="motivational-tip card" id="motivationalTip">
+      <h3>💪 Daily Tip</h3>
+      <p id="tipText">Loading your personalized tip...</p>
+    </div>
+
+    <!-- Daily Plan -->
+    <div class="daily-plan">
+      <h2>Today's Plan</h2>
+      <div class="plan-grid">
+        <!-- Meals Section -->
+        <div class="meals-section card">
+          <h3>🍽️ Meals</h3>
+          <div id="mealsList" class="meals-list">
+            <p>Loading your personalized meals...</p>
+          </div>
+        </div>
+
+        <!-- Workouts Section -->
+        <div class="workouts-section card">
+          <h3>💪 Workouts</h3>
+          <div id="workoutsList" class="workouts-list">
+            <p>Loading your personalized workouts...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Tracking -->
+    <div class="progress-section">
+      <h2>Progress Tracking</h2>
+      <div class="progress-card card">
+        <div class="progress-input">
+          <label for="weightInput">Today's Weight (kg):</label>
+          <input type="number" id="weightInput" step="0.1" min="30" max="200">
+          <button id="logWeightBtn" class="btn">Log Weight</button>
+        </div>
+        <div class="progress-chart">
+          <canvas id="progressChart" width="400" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Chat -->
+    <div class="ai-chat-section">
+      <h2>Ask Your AI Coach</h2>
+      <div class="chat-card card">
+        <div id="chatMessages" class="chat-messages">
+          <div class="message ai-message">
+            <p>Hi! I'm your AI fitness coach. Ask me anything about your workouts, meals, or fitness goals!</p>
+          </div>
+        </div>
+        <div class="chat-input">
+          <input type="text" id="chatInput" placeholder="Ask me anything about fitness or nutrition...">
+          <button id="sendChatBtn" class="btn">Send</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">AI-Powered Fitness Coach</footer>
+  
+  <script src="dashboard.js"></script>
+</body>
+</html>

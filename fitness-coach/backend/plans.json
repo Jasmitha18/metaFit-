@@ -1,0 +1,46 @@
+{
+  "plans": [
+    {
+      "id": 1,
+      "name": "Beginner - 4 weeks",
+      "duration_weeks": 4,
+      "price": 0,
+      "description": "A gentle starter plan focusing on habit building, mobility and basic strength.",
+      "workouts_per_week": 3,
+      "meals_per_day": 3,
+      "highlights": [
+        "Bodyweight exercises",
+        "Intro nutrition tips",
+        "Stretching routines"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Fat Loss - 8 weeks",
+      "duration_weeks": 8,
+      "price": 19.99,
+      "description": "Calorie-aware program with a mix of HIIT and strength training for fat loss.",
+      "workouts_per_week": 5,
+      "meals_per_day": 4,
+      "highlights": [
+        "HIIT sessions",
+        "Calorie targets",
+        "Weekly progress check"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Muscle Gain - 12 weeks",
+      "duration_weeks": 12,
+      "price": 29.99,
+      "description": "Progressive overload-focused strength program to add lean muscle mass.",
+      "workouts_per_week": 4,
+      "meals_per_day": 5,
+      "highlights": [
+        "Strength cycles",
+        "Protein-focused meal plans",
+        "Progressive lifts"
+      ]
+    }
+  ]
+}
