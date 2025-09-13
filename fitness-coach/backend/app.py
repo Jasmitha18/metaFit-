@@ -6,7 +6,10 @@ import google.generativeai as genai
 from dotenv import load_dotenv
 import random
 
-load_dotenv()
+try:
+    load_dotenv()
+except:
+    pass  # Continue without .env file
 
 app = Flask(__name__, static_folder='../frontend', static_url_path='')
 CORS(app)
@@ -27,10 +30,41 @@ with open(os.path.join('backend', 'meals.json'), 'r') as f:
 with open(os.path.join('backend', 'workouts.json'), 'r') as f:
     WORKOUTS = json.load(f)
 
-# In-memory storage for demo (use database in production)
-users_db = {}
-user_profiles = {}
-user_progress = {}
+# Persistent storage using JSON files
+import json
+import os
+
+# File paths for persistent storage
+USERS_FILE = 'backend/users.json'
+PROFILES_FILE = 'backend/profiles.json'
+PROGRESS_FILE = 'backend/progress.json'
+POINTS_FILE = 'backend/points.json'
+ACTIVITIES_FILE = 'backend/activities.json'
+
+def load_data(file_path, default={}):
+    """Load data from JSON file"""
+    try:
+        if os.path.exists(file_path):
+            with open(file_path, 'r') as f:
+                return json.load(f)
+    except:
+        pass
+    return default
+
+def save_data(file_path, data):
+    """Save data to JSON file"""
+    try:
+        with open(file_path, 'w') as f:
+            json.dump(data, f, indent=2)
+    except:
+        pass
+
+# Load persistent data
+users_db = load_data(USERS_FILE)
+user_profiles = load_data(PROFILES_FILE)
+user_progress = load_data(PROGRESS_FILE)
+user_points = load_data(POINTS_FILE)
+user_activities = load_data(ACTIVITIES_FILE)
 
 # Authentication helpers
 def hash_password(password):
@@ -114,6 +148,10 @@ def dashboard():
 def onboarding():
     return send_from_directory('../frontend', 'onboarding.html')
 
+@app.route('/leaderboard')
+def leaderboard():
+    return send_from_directory('../frontend', 'leaderboard.html')
+
 @app.route('/<path:filename>')
 def static_files(filename):
     return send_from_directory('../frontend', filename)
@@ -137,6 +175,9 @@ def register():
         'password': hash_password(password),
         'created_at': datetime.now().isoformat()
     }
+    
+    # Save user data persistently
+    save_data(USERS_FILE, users_db)
     
     token = generate_token(username)
     return jsonify({'token': token, 'user': username})
@@ -169,7 +210,17 @@ def save_profile():
     data = request.get_json()
     user_profiles[user_id] = data
     
-    return jsonify({'message': 'Profile saved successfully'})
+    # Save profile data persistently
+    save_data(PROFILES_FILE, user_profiles)
+    
+    # Award points for completing profile
+    award_points(user_id, 'profile_completed', 20)
+    
+    return jsonify({
+        'message': 'Profile saved successfully! You earned 20 points!',
+        'points_earned': 20,
+        'total_points': user_points.get(user_id, 0)
+    })
 
 @app.route('/api/profile', methods=['GET'])
 def get_profile():
@@ -249,8 +300,82 @@ def get_substitution():
     feedback_type = data.get('feedback_type')
     
     profile = user_profiles.get(user_id, {})
-    substitution = get_ai_substitution(profile, original_item, feedback_type)
     
+    # Find the original item in our database
+    original_meal = None
+    original_workout = None
+    
+    # Check if it's a meal
+    for meal in MEALS['meals']:
+        if meal['name'].lower() == original_item.lower():
+            original_meal = meal
+            break
+    
+    # Check if it's a workout
+    if not original_meal:
+        for workout in WORKOUTS['workouts']:
+            if workout['name'].lower() == original_item.lower():
+                original_workout = workout
+                break
+    
+    if original_meal:
+        # Find a meal substitution with similar nutritional values
+        diet_type = profile.get('diet', 'non-veg')
+        suitable_meals = [meal for meal in MEALS['meals'] 
+                         if meal['diet_type'] == diet_type and meal['name'] != original_meal['name']]
+        
+        if suitable_meals:
+            # Find meal with similar calorie range (±50 calories)
+            target_calories = original_meal['calories']
+            similar_meals = [meal for meal in suitable_meals 
+                           if abs(meal['calories'] - target_calories) <= 50]
+            
+            if similar_meals:
+                substitution_meal = random.choice(similar_meals)
+            else:
+                substitution_meal = random.choice(suitable_meals)
+            
+            # Add AI explanation
+            substitution_meal['ai_explanation'] = get_ai_explanation(profile, 'meal', substitution_meal['name'])
+            
+            return jsonify({
+                'type': 'meal',
+                'substitution': substitution_meal,
+                'message': f"Here's a great alternative: {substitution_meal['name']} with similar nutritional value!"
+            })
+    
+    elif original_workout:
+        # Find a workout substitution with similar duration and difficulty
+        goal = profile.get('goal', 'maintain')
+        time_available = int(profile.get('time_available', 30))
+        
+        suitable_workouts = [workout for workout in WORKOUTS['workouts'] 
+                           if workout['name'] != original_workout['name'] and 
+                           goal in workout['goals'] and 
+                           workout['duration'] <= time_available]
+        
+        if suitable_workouts:
+            # Find workout with similar duration (±10 minutes)
+            target_duration = original_workout['duration']
+            similar_workouts = [workout for workout in suitable_workouts 
+                              if abs(workout['duration'] - target_duration) <= 10]
+            
+            if similar_workouts:
+                substitution_workout = random.choice(similar_workouts)
+            else:
+                substitution_workout = random.choice(suitable_workouts)
+            
+            # Add AI explanation
+            substitution_workout['ai_explanation'] = get_ai_explanation(profile, 'workout', substitution_workout['name'])
+            
+            return jsonify({
+                'type': 'workout',
+                'substitution': substitution_workout,
+                'message': f"Here's a better alternative: {substitution_workout['name']} that fits your time and goals!"
+            })
+    
+    # Fallback to AI message if no suitable substitution found
+    substitution = get_ai_substitution(profile, original_item, feedback_type)
     return jsonify({'substitution': substitution})
 
 # Progress tracking routes
@@ -274,7 +399,17 @@ def log_progress():
         'weight': weight
     })
     
-    return jsonify({'message': 'Progress logged successfully'})
+    # Save progress data persistently
+    save_data(PROGRESS_FILE, user_progress)
+    
+    # Award points for logging weight
+    award_points(user_id, 'weight_logged', 5)
+    
+    return jsonify({
+        'message': 'Progress logged successfully! You earned 5 points!',
+        'points_earned': 5,
+        'total_points': user_points.get(user_id, 0)
+    })
 
 @app.route('/api/progress', methods=['GET'])
 def get_progress():
@@ -320,10 +455,146 @@ def ask_question():
     
     return jsonify({'answer': answer})
 
+# Points and leaderboard system
+def award_points(user_id, activity_type, points):
+    """Award points to user for completing activities"""
+    if user_id not in user_points:
+        user_points[user_id] = 0
+    
+    user_points[user_id] += points
+    
+    # Track the activity
+    if user_id not in user_activities:
+        user_activities[user_id] = []
+    
+    user_activities[user_id].append({
+        'activity': activity_type,
+        'points': points,
+        'date': datetime.now().isoformat()
+    })
+    
+    # Save points and activities persistently
+    save_data(POINTS_FILE, user_points)
+    save_data(ACTIVITIES_FILE, user_activities)
+
+def get_leaderboard():
+    """Get sorted leaderboard of users by points"""
+    leaderboard = []
+    for user_id, points in user_points.items():
+        if user_id in users_db:
+            user_info = users_db[user_id]
+            leaderboard.append({
+                'username': user_id,
+                'points': points,
+                'email': user_info.get('email', ''),
+                'join_date': user_info.get('created_at', '')
+            })
+    
+    # Sort by points (descending)
+    leaderboard.sort(key=lambda x: x['points'], reverse=True)
+    return leaderboard
+
+# Points and leaderboard routes
+@app.route('/api/complete-task', methods=['POST'])
+def complete_task():
+    token = request.headers.get('Authorization', '').replace('Bearer ', '')
+    user_id = verify_token(token)
+    
+    if not user_id:
+        return jsonify({'error': 'Invalid token'}), 401
+    
+    data = request.get_json()
+    task_type = data.get('task_type')
+    
+    # Points system
+    points_map = {
+        'meal_completed': 10,
+        'workout_completed': 15,
+        'weight_logged': 5,
+        'daily_plan_completed': 25,
+        'streak_day': 5,
+        'profile_completed': 20,
+        'first_workout': 50,
+        'first_meal': 30,
+        'week_completed': 100
+    }
+    
+    points = points_map.get(task_type, 5)
+    award_points(user_id, task_type, points)
+    
+    return jsonify({
+        'message': f'Task completed! You earned {points} points!',
+        'points_earned': points,
+        'total_points': user_points.get(user_id, 0)
+    })
+
+@app.route('/api/leaderboard', methods=['GET'])
+def get_leaderboard_api():
+    token = request.headers.get('Authorization', '').replace('Bearer ', '')
+    user_id = verify_token(token)
+    
+    if not user_id:
+        return jsonify({'error': 'Invalid token'}), 401
+    
+    leaderboard = get_leaderboard()
+    
+    # Find user's rank
+    user_rank = None
+    for i, user in enumerate(leaderboard):
+        if user['username'] == user_id:
+            user_rank = i + 1
+            break
+    
+    return jsonify({
+        'leaderboard': leaderboard[:10],  # Top 10
+        'user_rank': user_rank,
+        'user_points': user_points.get(user_id, 0)
+    })
+
+@app.route('/api/user-stats', methods=['GET'])
+def get_user_stats():
+    token = request.headers.get('Authorization', '').replace('Bearer ', '')
+    user_id = verify_token(token)
+    
+    if not user_id:
+        return jsonify({'error': 'Invalid token'}), 401
+    
+    # Calculate user statistics
+    total_points = user_points.get(user_id, 0)
+    activities = user_activities.get(user_id, [])
+    
+    # Count activities by type
+    activity_counts = {}
+    for activity in activities:
+        activity_type = activity['activity']
+        activity_counts[activity_type] = activity_counts.get(activity_type, 0) + 1
+    
+    # Calculate streak (consecutive days with activities)
+    streak = 0
+    if activities:
+        # Sort activities by date
+        sorted_activities = sorted(activities, key=lambda x: x['date'], reverse=True)
+        current_date = datetime.now().date()
+        
+        for activity in sorted_activities:
+            activity_date = datetime.fromisoformat(activity['date']).date()
+            if activity_date == current_date or activity_date == current_date - timedelta(days=1):
+                streak += 1
+                current_date = activity_date - timedelta(days=1)
+            else:
+                break
+    
+    return jsonify({
+        'total_points': total_points,
+        'activity_counts': activity_counts,
+        'streak': streak,
+        'total_activities': len(activities)
+    })
+
 # Legacy routes for backward compatibility
 @app.route('/api/plans')
 def api_plans():
     return jsonify(PLANS)
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    app.run(debug=True, host='0.0.0.0', port=5000)

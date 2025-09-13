@@ -120,6 +120,8 @@
         });
         
         if (response.ok) {
+          const data = await response.json();
+          alert(`Profile saved successfully! You earned ${data.points_earned} points!`);
           // Redirect to dashboard
           window.location.href = '/dashboard';
         } else {

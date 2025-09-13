@@ -13,6 +13,7 @@
     <nav>
       <a href="/">Plans</a> | 
       <a href="/onboarding">Profile</a> | 
+      <a href="/leaderboard">🏆 Leaderboard</a> | 
       <span id="userInfo"></span>
       <button id="logoutBtn" class="btn btn-small">Logout</button>
     </nav>
@@ -30,6 +31,11 @@
         <h3>Your Goal</h3>
         <div class="goal-info" id="goalInfo">--</div>
       </div>
+      <div class="points-card card">
+        <h3>🏆 Your Points</h3>
+        <div class="points-value" id="userPoints">0</div>
+        <div class="points-info">Complete tasks to earn more!</div>
+      </div>
     </div>
 
     <!-- Motivational Tip -->
@@ -45,6 +51,9 @@
         <!-- Meals Section -->
         <div class="meals-section card">
           <h3>🍽️ Meals</h3>
+          <div class="section-actions">
+            <button id="completeAllMealsBtn" class="btn btn-primary">✅ Complete All Meals (+25 pts)</button>
+          </div>
           <div id="mealsList" class="meals-list">
             <p>Loading your personalized meals...</p>
           </div>
@@ -53,6 +62,9 @@
         <!-- Workouts Section -->
         <div class="workouts-section card">
           <h3>💪 Workouts</h3>
+          <div class="section-actions">
+            <button id="completeAllWorkoutsBtn" class="btn btn-primary">✅ Complete All Workouts (+30 pts)</button>
+          </div>
           <div id="workoutsList" class="workouts-list">
             <p>Loading your personalized workouts...</p>
           </div>

@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     await loadUserProfile();
     await loadDailyPlan();
     await loadProgressData();
+    await loadUserPoints();
     setupEventListeners();
 });
 
@@ -105,7 +106,7 @@ function displayPlan(plan) {
             <div class="meal-header">
                 <h4>${meal.name}</h4>
                 <div class="meal-actions">
-                    <button class="btn btn-small" onclick="getSubstitution('${meal.name}', 'don\'t like this meal')">Don't Like</button>
+                    <button class="btn btn-small" onclick="getSubstitution('${meal.name}', 'dont like this meal')">Don't Like</button>
                 </div>
             </div>
             <div class="meal-info">
@@ -173,12 +174,128 @@ async function getSubstitution(item, feedbackType) {
         
         if (response.ok) {
             const data = await response.json();
-            alert(`AI Suggestion: ${data.substitution}`);
+            
+            if (data.type === 'meal') {
+                // Show meal substitution with details
+                const meal = data.substitution;
+                const message = `
+🍽️ Here's a great alternative meal:
+
+${meal.name}
+• ${meal.calories} calories
+• ${meal.protein}g protein
+• ${meal.time_to_prepare} min prep time
+• ${meal.diet_type} diet
+
+Ingredients: ${meal.ingredients.join(', ')}
+
+${meal.ai_explanation}
+
+Would you like to replace the current meal with this one?
+                `;
+                
+                if (confirm(message)) {
+                    replaceMeal(item, meal);
+                }
+            } else if (data.type === 'workout') {
+                // Show workout substitution with details
+                const workout = data.substitution;
+                const exercises = workout.exercises.map(ex => `• ${ex.name} - ${ex.reps}`).join('\n');
+                const message = `
+💪 Here's a better workout alternative:
+
+${workout.name}
+• ${workout.duration} minutes
+• ${workout.difficulty} difficulty
+• Perfect for your ${feedbackType} feedback
+
+Exercises:
+${exercises}
+
+${workout.ai_explanation}
+
+Would you like to replace the current workout with this one?
+                `;
+                
+                if (confirm(message)) {
+                    replaceWorkout(item, workout);
+                }
+            } else {
+                // Fallback to simple message
+                alert(`AI Suggestion: ${data.substitution}`);
+            }
         }
     } catch (error) {
         console.error('Error getting substitution:', error);
         alert('Here\'s an alternative suggestion for you!');
     }
+}
+
+// Replace meal in the current plan
+function replaceMeal(originalMealName, newMeal) {
+    const mealsList = document.getElementById('mealsList');
+    const mealItems = mealsList.querySelectorAll('.meal-item');
+    
+    mealItems.forEach(mealItem => {
+        const mealName = mealItem.querySelector('h4').textContent;
+        if (mealName === originalMealName) {
+            // Replace the meal content
+            mealItem.innerHTML = `
+                <div class="meal-header">
+                    <h4>${newMeal.name} <span style="color: #10b981; font-size: 0.8em;">(Replaced)</span></h4>
+                    <div class="meal-actions">
+                        <button class="btn btn-small" onclick="getSubstitution('${newMeal.name}', 'dont like this meal')">Don't Like</button>
+                    </div>
+                </div>
+                <div class="meal-info">
+                    <span class="calories">${newMeal.calories} cal</span>
+                    <span class="protein">${newMeal.protein}g protein</span>
+                    <span class="time">${newMeal.time_to_prepare} min</span>
+                </div>
+                <div class="meal-explanation">
+                    <p>${newMeal.ai_explanation}</p>
+                </div>
+                <div class="meal-details">
+                    <p><strong>Ingredients:</strong> ${newMeal.ingredients.join(', ')}</p>
+                    <p><strong>Instructions:</strong> ${newMeal.instructions}</p>
+                </div>
+            `;
+        }
+    });
+}
+
+// Replace workout in the current plan
+function replaceWorkout(originalWorkoutName, newWorkout) {
+    const workoutsList = document.getElementById('workoutsList');
+    const workoutItems = workoutsList.querySelectorAll('.workout-item');
+    
+    workoutItems.forEach(workoutItem => {
+        const workoutName = workoutItem.querySelector('h4').textContent;
+        if (workoutName === originalWorkoutName) {
+            // Replace the workout content
+            workoutItem.innerHTML = `
+                <div class="workout-header">
+                    <h4>${newWorkout.name} <span style="color: #10b981; font-size: 0.8em;">(Replaced)</span></h4>
+                    <div class="workout-actions">
+                        <button class="btn btn-small" onclick="getSubstitution('${newWorkout.name}', 'too hard')">Too Hard</button>
+                    </div>
+                </div>
+                <div class="workout-info">
+                    <span class="duration">${newWorkout.duration} min</span>
+                    <span class="difficulty">${newWorkout.difficulty}</span>
+                </div>
+                <div class="workout-explanation">
+                    <p>${newWorkout.ai_explanation}</p>
+                </div>
+                <div class="workout-exercises">
+                    <h5>Exercises:</h5>
+                    <ul>
+                        ${newWorkout.exercises.map(ex => `<li><strong>${ex.name}</strong> - ${ex.reps}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+    });
 }
 
 // Load progress data
@@ -250,10 +367,84 @@ function updateProgressChart(progressData) {
     });
 }
 
+// Load user points
+async function loadUserPoints() {
+    try {
+        const token = localStorage.getItem('token');
+        const response = await fetch('/api/user-stats', {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        
+        if (response.ok) {
+            const stats = await response.json();
+            document.getElementById('userPoints').textContent = stats.total_points;
+        }
+    } catch (error) {
+        console.error('Error loading user points:', error);
+    }
+}
+
+// Complete task and award points
+async function completeTask(taskType) {
+    try {
+        const token = localStorage.getItem('token');
+        const response = await fetch('/api/complete-task', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                task_type: taskType
+            })
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            document.getElementById('userPoints').textContent = data.total_points;
+            
+            // Show success message
+            showPointsNotification(data.points_earned, data.message);
+        }
+    } catch (error) {
+        console.error('Error completing task:', error);
+    }
+}
+
+// Show points notification
+function showPointsNotification(points, message) {
+    const notification = document.createElement('div');
+    notification.className = 'points-notification';
+    notification.innerHTML = `
+        <div class="notification-content">
+            <h4>🎉 +${points} Points!</h4>
+            <p>${message}</p>
+        </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Remove notification after 3 seconds
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+
 // Setup event listeners
 function setupEventListeners() {
     // Log weight button
     document.getElementById('logWeightBtn').addEventListener('click', logWeight);
+    
+    // Task completion buttons
+    document.getElementById('completeAllMealsBtn').addEventListener('click', () => {
+        completeTask('daily_plan_completed');
+    });
+    
+    document.getElementById('completeAllWorkoutsBtn').addEventListener('click', () => {
+        completeTask('daily_plan_completed');
+    });
     
     // Chat functionality
     document.getElementById('sendChatBtn').addEventListener('click', sendChatMessage);

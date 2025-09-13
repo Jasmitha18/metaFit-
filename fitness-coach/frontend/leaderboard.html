@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fitness Coach — Leaderboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <h1>🏆 Leaderboard</h1>
+    <nav>
+      <a href="/dashboard">Dashboard</a> | 
+      <a href="/onboarding">Profile</a> | 
+      <span id="userInfo"></span>
+      <button id="logoutBtn" class="btn btn-small">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- User Stats -->
+    <div class="user-stats-section">
+      <h2>Your Stats</h2>
+      <div class="stats-grid">
+        <div class="stat-card card">
+          <h3>Total Points</h3>
+          <div class="stat-value" id="totalPoints">0</div>
+        </div>
+        <div class="stat-card card">
+          <h3>Your Rank</h3>
+          <div class="stat-value" id="userRank">--</div>
+        </div>
+        <div class="stat-card card">
+          <h3>Streak</h3>
+          <div class="stat-value" id="streak">0 days</div>
+        </div>
+        <div class="stat-card card">
+          <h3>Activities</h3>
+          <div class="stat-value" id="totalActivities">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="leaderboard-section">
+      <h2>🏆 Top Performers</h2>
+      <div class="leaderboard-card card">
+        <div id="leaderboardList" class="leaderboard-list">
+          <p>Loading leaderboard...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Points System Info -->
+    <div class="points-info-section">
+      <h2>🎯 How to Earn Points</h2>
+      <div class="points-grid">
+        <div class="point-item card">
+          <h4>🍽️ Complete Meal</h4>
+          <div class="points-value">+10 points</div>
+          <p>Finish your planned meal</p>
+        </div>
+        <div class="point-item card">
+          <h4>💪 Complete Workout</h4>
+          <div class="points-value">+15 points</div>
+          <p>Finish your planned workout</p>
+        </div>
+        <div class="point-item card">
+          <h4>📊 Log Weight</h4>
+          <div class="points-value">+5 points</div>
+          <p>Track your daily weight</p>
+        </div>
+        <div class="point-item card">
+          <h4>📝 Complete Profile</h4>
+          <div class="points-value">+20 points</div>
+          <p>Set up your fitness profile</p>
+        </div>
+        <div class="point-item card">
+          <h4>🔥 Daily Streak</h4>
+          <div class="points-value">+5 points</div>
+          <p>Stay consistent daily</p>
+        </div>
+        <div class="point-item card">
+          <h4>🎯 Complete Daily Plan</h4>
+          <div class="points-value">+25 points</div>
+          <p>Finish all daily tasks</p>
+        </div>
+        <div class="point-item card">
+          <h4>⭐ First Workout</h4>
+          <div class="points-value">+50 points</div>
+          <p>Complete your first workout</p>
+        </div>
+        <div class="point-item card">
+          <h4>🏆 Week Complete</h4>
+          <div class="points-value">+100 points</div>
+          <p>Complete a full week</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">AI-Powered Fitness Coach</footer>
+  
+  <script>
+    // Initialize leaderboard
+    document.addEventListener('DOMContentLoaded', async function() {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/';
+            return;
+        }
+
+        await loadUserStats();
+        await loadLeaderboard();
+        setupEventListeners();
+    });
+
+    // Load user statistics
+    async function loadUserStats() {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/user-stats', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            if (response.ok) {
+                const stats = await response.json();
+                document.getElementById('totalPoints').textContent = stats.total_points;
+                document.getElementById('streak').textContent = `${stats.streak} days`;
+                document.getElementById('totalActivities').textContent = stats.total_activities;
+            }
+        } catch (error) {
+            console.error('Error loading user stats:', error);
+        }
+    }
+
+    // Load leaderboard
+    async function loadLeaderboard() {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/leaderboard', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                displayLeaderboard(data.leaderboard);
+                document.getElementById('userRank').textContent = data.user_rank ? `#${data.user_rank}` : 'Unranked';
+            }
+        } catch (error) {
+            console.error('Error loading leaderboard:', error);
+        }
+    }
+
+    // Display leaderboard
+    function displayLeaderboard(leaderboard) {
+        const leaderboardList = document.getElementById('leaderboardList');
+        leaderboardList.innerHTML = '';
+        
+        leaderboard.forEach((user, index) => {
+            const rank = index + 1;
+            const userDiv = document.createElement('div');
+            userDiv.className = 'leaderboard-item';
+            
+            let rankIcon = '';
+            if (rank === 1) rankIcon = '🥇';
+            else if (rank === 2) rankIcon = '🥈';
+            else if (rank === 3) rankIcon = '🥉';
+            else rankIcon = `#${rank}`;
+            
+            userDiv.innerHTML = `
+                <div class="rank">${rankIcon}</div>
+                <div class="user-info">
+                    <div class="username">${user.username}</div>
+                    <div class="user-email">${user.email}</div>
+                </div>
+                <div class="points">${user.points} pts</div>
+            `;
+            
+            leaderboardList.appendChild(userDiv);
+        });
+    }
+
+    // Setup event listeners
+    function setupEventListeners() {
+        // Logout button
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+        
+        // Display user info
+        const user = localStorage.getItem('user');
+        if (user) {
+            document.getElementById('userInfo').textContent = `Welcome, ${user}!`;
+        }
+    }
+
+    // Logout
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/';
+    }
+  </script>
+</body>
+</html>

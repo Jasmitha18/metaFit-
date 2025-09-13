@@ -1,0 +1,11 @@
+{
+  "swetha": {
+    "age": 19,
+    "height": 170,
+    "weight": 57,
+    "gender": "female",
+    "goal": "maintain",
+    "diet": "veg",
+    "time_available": 30
+  }
+}
